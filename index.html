@@ -131,9 +131,9 @@ h1{font-size:26px;font-weight:800;margin:4px 0 6px;letter-spacing:-0.02em;line-h
 </head>
 <body>
 <div class="wrap">
-  <div class="brand">X6+ SKI SHUTTLE <span class="ver">v0.10</span></div>
+  <div class="brand">X6+ SKI SHUTTLE <span class="ver">v0.11</span></div>
   <h1>스키 셔틀 플래너 26/27</h1>
-  <p class="sub">기본은 부평·송내·홍대 노선만 보여요. 서현·판교·종합운동장은 아래 "+" 버튼으로 켤 수 있어요.</p>
+  <p class="sub">기본은 부평·송내·홍대 노선만 보여요. 서현·판교·종합운동장·백석·등촌은 아래 "탑승지 더보기"로 켤 수 있어요.</p>
 
   <div class="strip" id="strip" role="group" aria-label="날짜 선택"></div>
   <div class="legend">
@@ -149,13 +149,17 @@ h1{font-size:26px;font-weight:800;margin:4px 0 6px;letter-spacing:-0.02em;line-h
     <button class="chip extra-chip" data-dep="seohyeon" aria-pressed="false" hidden>서현</button>
     <button class="chip extra-chip" data-dep="pangyo" aria-pressed="false" hidden>판교</button>
     <button class="chip extra-chip" data-dep="jamsil" aria-pressed="false" hidden>종합운동장</button>
-    <button class="more" id="moreBtn" aria-expanded="false">+ 서현·판교·종합운동장</button>
+    <button class="chip extra-chip" data-dep="baekseok" aria-pressed="false" hidden>백석</button>
+    <button class="chip extra-chip" data-dep="deungchon" aria-pressed="false" hidden>등촌</button>
+    <button class="more" id="moreBtn" aria-expanded="false">+ 탑승지 더보기</button>
   </div>
   <div class="filters filters-2"><span class="flabel">귀가 위치</span>
     <button class="chip" data-back="songnae" aria-pressed="true">송내</button>
     <button class="chip" data-back="hongdae" aria-pressed="true">홍대</button>
     <button class="chip extra-chip" data-back="seohyeon" aria-pressed="false" hidden>서현</button>
     <button class="chip extra-chip" data-back="jamsil" aria-pressed="false" hidden>잠실·종합운동장</button>
+    <button class="chip extra-chip" data-back="baekseok" aria-pressed="false" hidden>백석</button>
+    <button class="chip extra-chip" data-back="mokdong" aria-pressed="false" hidden>목동</button>
   </div>
 
   <div id="resorts"></div>
@@ -181,7 +185,7 @@ h1{font-size:26px;font-weight:800;margin:4px 0 6px;letter-spacing:-0.02em;line-h
     <p>요금은 동계 시즌(11/28~) 대인 기준이에요. 왕복 요금은 5일 이내에 돌아올 때만 적용되고, 현장 구매는 빈자리가 있을 때만 탈 수 있어요.</p>
     <p>예약 인원이 없으면 운행하지 않아요. 공휴일 운행 여부는 예약할 때 확인하세요.</p>
     <p>휘닉스파크와 새벽 홍대 탑승 노선은 제외했어요. 금요일 야간차는 출발 위치와 상관없이 항상 보여요.</p>
-    <p>버전 v0.10</p>
+    <p>버전 v0.11</p>
   </div>
 </div>
 
@@ -193,7 +197,10 @@ const LOC = {
   seohyeon:"서현역 2번출구, 공항버스 정류장 앞쪽 택시정류장",
   pangyo:"판교역 동편 정류장 (테크원타워 앞)",
   stadium:"잠실종합운동장 6번출구 앞 횡단보도 근처 (위치 변경)",
-  jamsil:"잠실역·잠실종합운동장 일대 (노선마다 내리는 곳이 달라요)"
+  jamsil:"잠실역·잠실종합운동장 일대 (노선마다 내리는 곳이 달라요)",
+  baekseok:"백석역 4번출구 SC제일은행 ATM 앞",
+  deungchon:"등촌역 S-OIL 하이웨이주유소 앞",
+  mokdong:"목동역 5번출구 버스정류장 앞"
 };
 const RESORTS = ["알펜시아","모나용평","웰리힐리","하이원"];
 // rules: [성수기, 비수기, 3/2이후] — daily | weekend | fri | monsat | none
@@ -201,6 +208,9 @@ const RESORTS = ["알펜시아","모나용평","웰리힐리","하이원"];
 const BS_TAXI = "택시: 부평역 약 1만원, 15분 / 송내역 약 1.5만원, 22분";
 const BS_ROUTE = "인천선: 인천터미널 05:15 → 간석오거리 05:25 → 부평역 05:40 → 송내 06:10";
 const SH_ROUTE = "분당선: 수지 06:05 → 죽전 06:10 → 미금 06:15 → 정자 06:20 → 서현 06:40 / 안양선: 범계 05:40 → 평촌 05:50 → 인덕원 06:00 → 판교 06:10 → 서현 06:40";
+const BK_ROUTE = "일산선: 대화 05:15 → 주엽 05:20 → 정발산 05:25 → 백석 05:30 → 송내 06:10";
+const DC_ROUTE = "목동선: 등촌(강서) 05:15 → 목동역 05:25 → 여의도 05:40 → 종합운동장 06:20";
+const DC_ROUTE_WH = "목동선: 등촌(강서) 05:35 → 목동역 05:45 → 여의도 06:00 → 종합운동장 06:40";
 const PG_ROUTE = "안양선: 범계 05:40 → 평촌 05:50 → 인덕원 06:00 → 판교 06:10 → 서현 06:40";
 const GO = [
   {dep:"bs", res:["알펜시아","모나용평"], t:"05:40", place:"부평", t2:"06:10", place2:"송내", locs:["bupyeong","songnae"], r:["daily","weekend","none"], tag:"종일",
@@ -226,6 +236,14 @@ const GO = [
    arr:{"알펜시아":"12:30","모나용평":"12:30","하이원":"13:30","웰리힐리":"11:50"}, route:"오전차: 사당·신촌·명동·노원선이 종합운동장에서 모여 출발"},
   {dep:"jamsil", res:["알펜시아","모나용평"], t:"14:30", place:"종합운동장", locs:["stadium"], r:["monsat","none","none"], tag:"오후",
    arr:{"알펜시아":"17:30","모나용평":"17:30"}, route:"오후차 사당선 (휘닉스 경유)"},
+  {dep:"baekseok", res:["알펜시아","모나용평"], t:"05:30", place:"백석", locs:["baekseok"], r:["daily","weekend","none"], tag:"종일",
+   arr:{"알펜시아":"09:00","모나용평":"09:00"}, route:BK_ROUTE},
+  {dep:"baekseok", res:["웰리힐리"], t:"05:30", place:"백석", locs:["baekseok"], r:["weekend","weekend","none"], tag:"종일",
+   arr:{"웰리힐리":"08:20"}, route:BK_ROUTE},
+  {dep:"deungchon", res:["알펜시아","모나용평","하이원"], t:"05:15", place:"등촌", locs:["deungchon"], r:["daily","weekend","none"], tag:"종일",
+   arr:{"알펜시아":"09:00","모나용평":"09:00","하이원":"09:30"}, route:DC_ROUTE},
+  {dep:"deungchon", res:["웰리힐리"], t:"05:35", place:"등촌", locs:["deungchon"], r:["daily","weekend","none"], tag:"종일",
+   arr:{"웰리힐리":"08:30"}, route:DC_ROUTE_WH},
   {dep:"night", res:["알펜시아","모나용평","웰리힐리"], t:"20:00", place:"잠실종합운동장", locs:["stadium"], r:["fri","none","none"], tag:"1박", night:true,
    arr:{"알펜시아":"23:00","모나용평":"23:00","웰리힐리":"22:00"}, route:"금요일 야간차 잠실선. 장비는 카풀·쏘카로 미리 옮겨두기"}
 ];
@@ -235,12 +253,14 @@ const BACK = [
   {res:"알펜시아", t:"12:30", stops:["jamsil","hongdae"], arr:{jamsil:"15:30",hongdae:"16:30"}, r:["daily","daily","none"], route:HD},
   {res:"알펜시아", t:"14:30", stops:["jamsil"], arr:{jamsil:"17:45"}, r:["weekend","none","none"], route:"잠실역 → 종합운동장 (웰리힐리 또는 휘닉스 경유)"},
   {res:"알펜시아", t:"16:30", stops:["jamsil","hongdae"], arr:{jamsil:"19:30",hongdae:"20:30"}, r:["daily","daily","daily"], route:HD},
-  {res:"알펜시아", t:"16:30", stops:["seohyeon","songnae"], arr:{seohyeon:"19:30",songnae:"20:30"}, r:["daily","weekend","none"], route:"서현 → 범계 → 송내 → 백석"},
+  {res:"알펜시아", t:"16:30", stops:["seohyeon","songnae","baekseok"], arr:{seohyeon:"19:30",songnae:"20:30",baekseok:"21:00"}, r:["daily","weekend","none"], route:"서현 → 범계 → 송내 → 백석"},
+  {res:"알펜시아", t:"16:30", stops:["mokdong"], arr:{mokdong:"20:45"}, r:["daily","weekend","none"], route:"잠실 → 종합운동장 → 사당 → 신림 → 목동"},
   {res:"모나용평", t:"10:00", stops:["jamsil"], arr:{jamsil:"13:15"}, r:["daily","none","none"], route:"잠실역 → 종합운동장 (웰리힐리 또는 휘닉스 경유)"},
   {res:"모나용평", t:"13:00", stops:["jamsil","hongdae"], arr:{jamsil:"16:00",hongdae:"17:00"}, r:["daily","daily","daily"], route:HD},
   {res:"모나용평", t:"14:20", stops:["jamsil"], arr:{jamsil:"17:30"}, r:["weekend","none","none"], route:"잠실역 → 종합운동장 (웰리힐리 또는 휘닉스 경유)"},
   {res:"모나용평", t:"17:00", stops:["jamsil","hongdae"], arr:{jamsil:"20:00",hongdae:"21:00"}, r:["daily","daily","daily"], route:HD},
-  {res:"모나용평", t:"17:00", stops:["seohyeon","songnae"], arr:{seohyeon:"20:00",songnae:"21:00"}, r:["daily","weekend","none"], route:"서현 → 범계 → 송내 → 백석"},
+  {res:"모나용평", t:"17:00", stops:["seohyeon","songnae","baekseok"], arr:{seohyeon:"20:00",songnae:"21:00",baekseok:"21:30"}, r:["daily","weekend","none"], route:"서현 → 범계 → 송내 → 백석"},
+  {res:"모나용평", t:"17:00", stops:["mokdong"], arr:{mokdong:"21:15"}, r:["daily","weekend","none"], route:"잠실역 → 종합운동장 → 사당 → 신림 → 목동"},
   {res:"웰리힐리", t:"11:00", stops:["jamsil"], arr:{jamsil:"13:15"}, r:["daily","none","none"], route:"잠실 → 종합운동장 (용평발 웰리힐리 경유)"},
   {res:"웰리힐리", t:"13:00", stops:["jamsil","hongdae"], arr:{jamsil:"15:15",hongdae:"16:00"}, r:["daily","daily","none"], route:"잠실 → 종합운동장 → 명동 → 신촌 → 홍대"},
   {res:"웰리힐리", t:"17:00", stops:["jamsil","hongdae"], arr:{jamsil:"19:15",hongdae:"20:00"}, r:["daily","daily","none"], route:"잠실 → 종합운동장 → 명동 → 신촌 → 홍대"},
@@ -249,8 +269,8 @@ const BACK = [
   {res:"하이원", t:"17:00", stops:["jamsil","hongdae"], arr:{jamsil:"20:30",hongdae:"21:30"}, r:["daily","daily","daily"], route:HD},
   {res:"하이원", t:"17:00", stops:["seohyeon"], arr:{seohyeon:"20:30"}, r:["weekend","weekend","none"], route:"서현 → 범계"}
 ];
-const TO_NAME = {songnae:"송내", hongdae:"홍대", seohyeon:"서현", jamsil:"잠실·종합운동장"};
-const TO_LOC = {songnae:"songnae", hongdae:"hongdae", seohyeon:"seohyeon", jamsil:"jamsil"};
+const TO_NAME = {songnae:"송내", hongdae:"홍대", seohyeon:"서현", jamsil:"잠실·종합운동장", baekseok:"백석", mokdong:"목동"};
+const TO_LOC = {songnae:"songnae", hongdae:"hongdae", seohyeon:"seohyeon", jamsil:"jamsil", baekseok:"baekseok", mokdong:"mokdong"};
 const DOW = ["일","월","화","수","목","금","토"];
 
 const SEASON_START = new Date(2026,11,5), END = new Date(2027,2,14);
@@ -299,8 +319,8 @@ function fareHtml(res){
   }
   return `<div class="fare"><div>${body}</div><a class="book" href="${f.url}" target="_blank" rel="noopener">예매하기 ›</a></div>`;
 }
-const DEFAULT_DEP = ["bs","hongdae"], EXTRA_DEP = ["seohyeon","pangyo","jamsil"];
-const DEFAULT_BACK = ["songnae","hongdae"], EXTRA_BACK = ["seohyeon","jamsil"];
+const DEFAULT_DEP = ["bs","hongdae"], EXTRA_DEP = ["seohyeon","pangyo","jamsil","baekseok","deungchon"];
+const DEFAULT_BACK = ["songnae","hongdae"], EXTRA_BACK = ["seohyeon","jamsil","baekseok","mokdong"];
 let depFilter = new Set(DEFAULT_DEP);
 let backFilter = new Set(DEFAULT_BACK);
 let showMore = false;
@@ -381,7 +401,7 @@ function render(){
     notices.push(`아직 셔틀 운행 전이에요. <b>가장 빠른 운행일</b>부터 보여드려요.`);
   if (s === "pre") notices.push(`셔틀 운행은 <b>12월 5일(토)</b>부터 시작해요. 12/5 이전에 스키장이 열리면 서울 일부 노선만 임시 운행해요.`);
   if (k >= "2027-02-05" && k <= "2027-02-09") notices.push("구정 연휴 기간이에요. 단축 노선으로 운행해서 아래 시간표와 다를 수 있어요.");
-  if (s === "post") notices.push("3/2부터는 부평·송내·서현·판교 탑승과 홍대 오전차가 모두 없어요. 종합운동장 출발만 남아요.");
+  if (s === "post") notices.push("3/2부터는 부평·송내·서현·판교·백석·등촌 탑승과 홍대 오전차가 모두 없어요. 종합운동장 출발만 남아요.");
   document.getElementById("notices").innerHTML = notices.map(t => `<div class="notice">${t}</div>`).join("");
 
   document.getElementById("resorts").innerHTML = RESORTS.map(res => {
@@ -414,7 +434,7 @@ function syncChips(){
   document.querySelectorAll(".chip[data-back]").forEach(x => x.setAttribute("aria-pressed", backFilter.has(x.dataset.back) ? "true" : "false"));
   document.querySelectorAll(".chip.extra-chip").forEach(x => x.hidden = !showMore);
   const m = document.getElementById("moreBtn");
-  m.textContent = showMore ? "접기" : "+ 서현·판교·종합운동장";
+  m.textContent = showMore ? "접기" : "+ 탑승지 더보기";
   m.setAttribute("aria-expanded", showMore ? "true" : "false");
 }
 function toggleIn(set, v){ if (set.has(v)) { if (set.size > 1) set.delete(v); } else set.add(v); }
