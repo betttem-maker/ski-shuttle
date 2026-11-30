@@ -1,5 +1,5 @@
-// 스키 셔틀 플래너 v0.10 — 오프라인에서도 마지막으로 본 화면을 열 수 있게 저장
-const CACHE = 'ski-shuttle-v0.10';
+// 스키 셔틀 플래너 v0.11 — 오프라인에서도 마지막으로 본 화면을 열 수 있게 저장
+const CACHE = 'ski-shuttle-v0.11';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
